@@ -5,7 +5,7 @@ import { SESSION_HOURS } from '../utils/constants'
 import { getErrorMessage } from '../utils/httpErrors'
 
 // === C2 asignar equipo: LabsGridPage lo abre al elegir una PC disponible ===
-export default function AssignComputerModal({ computer, user, onClose }) {
+export default function AssignComputerModal({ computer, onClose }) {
   const navigate = useNavigate()
   // === estados: materia y horas del form, si está cargando y el mensaje de error ===
   const [form, setForm] = useState({ materia: '', horasUso: 2 })
@@ -55,10 +55,9 @@ export default function AssignComputerModal({ computer, user, onClose }) {
     // === mientras isLoading esté en true el botón queda deshabilitado ===
     setIsLoading(true)
     try {
-      // === llamada a la API, horasUso ya es número porque sale del segmentado ===
+      // === llamada a la API sin userId, la API toma al alumno del JWT y horasUso ya es número ===
       await assignComputer({
         computerId: computer.id,
-        userId: user.id,
         materia: form.materia.trim(),
         horasUso: form.horasUso,
       })
