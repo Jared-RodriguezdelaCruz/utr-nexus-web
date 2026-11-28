@@ -3,6 +3,23 @@ import { createEquipment } from '../services/labService'
 import { EQUIPMENT_TYPES } from '../utils/constants'
 import { getErrorMessage } from '../utils/httpErrors'
 
+// === íconos de las tarjetas como en Figma, en el mismo orden que EQUIPMENT_TYPES ===
+const TYPE_ICONS = [
+  <svg key="proyector" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2.5" y="7" width="19" height="10" rx="2" />
+    <circle cx="15.5" cy="12" r="2.5" />
+    <path d="M6 10.5h4M6 13.5h4M6 17v2M18 17v2" />
+  </svg>,
+  <svg key="hdmi" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 3h10v6l-2 3H9L7 9z" />
+    <path d="M10 6h4M12 12v9" />
+  </svg>,
+  <svg key="switch" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2.5" y="8" width="19" height="8" rx="1.5" />
+    <path d="M6 12h1.5M9.5 12H11M13 12h1.5M16.5 12H18" />
+  </svg>,
+]
+
 // === form vacío, el primer tipo (Proyector) viene elegido como en Figma ===
 const EMPTY_FORM = { tipo: EQUIPMENT_TYPES[0], numeroSerie: '', laboratorio: '' }
 
@@ -73,10 +90,10 @@ export default function AdminEquipmentForm({ labOptions }) {
           </div>
         )}
 
-        {/* === tarjetas de tipo, la elegida se pinta con borde rojo === */}
+        {/* === tarjetas de tipo con su ícono, la elegida se pinta con borde rojo === */}
         <p id="equipment-tipo-label" className="modal-label">Tipo de periférico</p>
         <div className="admin-types" role="group" aria-labelledby="equipment-tipo-label">
-          {EQUIPMENT_TYPES.map((tipo) => (
+          {EQUIPMENT_TYPES.map((tipo, index) => (
             <button
               key={tipo}
               type="button"
@@ -84,8 +101,11 @@ export default function AdminEquipmentForm({ labOptions }) {
               className={tipo === form.tipo ? 'admin-type admin-type-active' : 'admin-type'}
               onClick={() => handleTypeChange(tipo)}
             >
-              {tipo === form.tipo && <span aria-hidden="true">✓</span>}
-              {tipo}
+              {TYPE_ICONS[index]}
+              <span>
+                {tipo === form.tipo && <span aria-hidden="true">✓ </span>}
+                {tipo}
+              </span>
             </button>
           ))}
         </div>
