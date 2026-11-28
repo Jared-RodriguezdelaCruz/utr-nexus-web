@@ -55,11 +55,11 @@ export default function AdminUsersPanel({ currentUser }) {
 
   // === se ejecuta al tocar USER o ADMIN en la fila de un usuario ===
   const handleRoleChange = async (selectedUser, rol) => {
-    // === si ya tiene ese rol no hay nada que mandar ===
-    if (selectedUser.rol === rol) return
+    // === si ya tiene ese rol o hay otro cambio en camino no mandamos nada ===
+    if (selectedUser.rol === rol || updatingId !== null) return
     setError('')
 
-    // === mientras updatingId tenga valor los segmentados quedan deshabilitados ===
+    // === mientras updatingId tenga valor el segmentado de ese usuario queda deshabilitado ===
     setUpdatingId(selectedUser.id)
     try {
       // === llamada a la API y cambiamos solo ese usuario en la lista ===
@@ -111,7 +111,7 @@ export default function AdminUsersPanel({ currentUser }) {
                     key={rol}
                     type="button"
                     aria-pressed={item.rol === rol}
-                    disabled={isCurrentUser || updatingId !== null}
+                    disabled={isCurrentUser || updatingId === item.id}
                     className={item.rol === rol ? 'admin-role-item admin-role-item-active' : 'admin-role-item'}
                     onClick={() => handleRoleChange(item, rol)}
                   >
