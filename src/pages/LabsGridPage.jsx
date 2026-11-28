@@ -4,10 +4,11 @@ import AssignComputerModal from '../components/AssignComputerModal'
 import ErrorState from '../components/ErrorState'
 import StatusBadge from '../components/StatusBadge'
 import { getComputers, getLabs } from '../services/labService'
-import { COMPUTER_STATUS, STATUS_FILTERS } from '../utils/constants'
+import { COMPUTER_STATUS, ROLES, STATUS_FILTERS } from '../utils/constants'
 
-// === texto de abajo de la tarjeta cuando la PC no se puede pedir ===
+// === texto de abajo de la tarjeta cuando la PC no se puede pedir, la disponible solo la lee el ADMIN ===
 const STATUS_NOTES = {
+  [COMPUTER_STATUS.DISPONIBLE]: 'Libre para los alumnos',
   [COMPUTER_STATUS.OCUPADA]: 'Equipo en uso',
   [COMPUTER_STATUS.MANTENIMIENTO]: 'No disponible',
 }
@@ -161,8 +162,8 @@ export default function LabsGridPage({ user, onLogout }) {
             <h2 className="pc-card-number">{computer.numeroInventario}</h2>
             <p className="pc-card-specs">{computer.especificaciones}</p>
             <StatusBadge estatus={computer.estatus} />
-            {/* === solo las PCs disponibles se pueden pedir, las demás muestran su nota === */}
-            {computer.estatus === COMPUTER_STATUS.DISPONIBLE ? (
+            {/* === solo un alumno pide las PCs disponibles, las demás y las del ADMIN muestran su nota === */}
+            {computer.estatus === COMPUTER_STATUS.DISPONIBLE && user.rol !== ROLES.ADMIN ? (
               <button
                 type="button"
                 className="pc-card-button"
