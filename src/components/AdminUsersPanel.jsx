@@ -79,6 +79,11 @@ export default function AdminUsersPanel({ currentUser }) {
     `${item.nombre} ${item.matricula} ${item.email}`.toLowerCase().includes(term),
   )
 
+  // === contador del título: el total o cuántos coinciden con la búsqueda ===
+  const countLabel = term
+    ? `${filteredUsers.length} de ${users.length}`
+    : `${users.length} ${users.length === 1 ? 'usuario' : 'usuarios'}`
+
   // === cargando, sin resultados o la lista ===
   let content
   if (isLoading) {
@@ -87,7 +92,8 @@ export default function AdminUsersPanel({ currentUser }) {
     content = <p className="admin-empty">{users.length === 0 ? 'Todavía no hay usuarios.' : 'Ningún usuario coincide con la búsqueda.'}</p>
   } else {
     content = (
-      <ul className="admin-users-list">
+      // === la lista tiene altura fija y su propio scroll, así no estira la página cuando crece ===
+      <ul className="admin-users-list" aria-labelledby="users-title">
         {filteredUsers.map((item) => {
           // === el ADMIN que entró no puede cambiar su propio rol ===
           const isCurrentUser = item.id === currentUser?.id
@@ -135,7 +141,13 @@ export default function AdminUsersPanel({ currentUser }) {
 
   return (
     <aside className="admin-panel admin-users" aria-labelledby="users-title">
-      <h2 id="users-title" className="admin-panel-title">Gestión de usuarios</h2>
+      {/* === título con el contador, que cambia mientras se busca === */}
+      <div className="admin-users-head">
+        <h2 id="users-title" className="admin-panel-title">Gestión de usuarios</h2>
+        {!isLoading && users.length > 0 && (
+          <span className="admin-users-count" aria-live="polite">{countLabel}</span>
+        )}
+      </div>
 
       {/* === buscador controlado, la etiqueta solo la lee el lector de pantalla === */}
       <label htmlFor="users-search" className="visually-hidden">Buscar usuario</label>
