@@ -230,7 +230,7 @@ export default function LabsGridPage({ user, onLogout }) {
 
       {/* === modal C2, solo se pinta cuando hay una PC elegida === */}
       {selectedComputer && (
-        <AssignComputerModal computer={selectedComputer} user={user} onClose={handleCloseModal} />
+        <AssignComputerModal computer={selectedComputer} onClose={handleCloseModal} />
       )}
     </div>
   )
