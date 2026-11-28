@@ -50,7 +50,7 @@ export const BUILDINGS = [
   { id: 'VINC', label: 'Vinculación' },
 ]
 
-// === laboratorios reales de cada edificio, los usan el panel del login y el select de C4 ===
+// === laboratorios de cada edificio para el mismo panel del login ===
 export const LABS = [
   { id: 'AL-01', label: 'AL-01', building: 'A' },
   { id: 'AL-02', label: 'AL-02', building: 'A' },

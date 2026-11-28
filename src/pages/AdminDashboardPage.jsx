@@ -6,7 +6,7 @@ import AdminUsersPanel from '../components/AdminUsersPanel'
 import AppHeader from '../components/AppHeader'
 import ErrorState from '../components/ErrorState'
 import { getAssignments, getComputers } from '../services/labService'
-import { ASSIGNMENT_STATUS, COMPUTER_STATUS, LABS } from '../utils/constants'
+import { ASSIGNMENT_STATUS, COMPUTER_STATUS } from '../utils/constants'
 
 // === pestañas de la columna izquierda ===
 const TABS = [
@@ -36,8 +36,11 @@ export default function AdminDashboardPage({ user, onLogout }) {
     const loadDashboard = async () => {
       setError(null)
       try {
-        // === las dos peticiones van al mismo tiempo, sin filtros llegan todas ===
-        const [computerList, assignmentList] = await Promise.all([getComputers({}), getAssignments()])
+        // === las dos peticiones van al mismo tiempo: todas las PCs y solo las asignaciones activas ===
+        const [computerList, assignmentList] = await Promise.all([
+          getComputers({}),
+          getAssignments({ estatus: ASSIGNMENT_STATUS.ASIGNADA }),
+        ])
         if (!ignore) {
           setComputers(computerList)
           setAssignments(assignmentList)
@@ -89,16 +92,15 @@ export default function AdminDashboardPage({ user, onLogout }) {
   // === contadores de arriba, salen de los estatus que manda la API ===
   const availableCount = computers.filter((computer) => computer.estatus === COMPUTER_STATUS.DISPONIBLE).length
   const maintenanceCount = computers.filter((computer) => computer.estatus === COMPUTER_STATUS.MANTENIMIENTO).length
-  const activeAssignments = assignments.filter((assignment) => assignment.estatus === ASSIGNMENT_STATUS.ASIGNADA)
 
-  // === laboratorios del select: los que ya tienen PCs más los 14 reales, sin repetidos y ordenados ===
-  const labNames = [...computers.map((computer) => computer.laboratorio), ...LABS.map((lab) => lab.id)]
+  // === laboratorios del select: salen de las PCs de la API, sin repetidos y ordenados ===
+  const labNames = computers.map((computer) => computer.laboratorio)
   const labOptions = labNames.filter((labName, index) => labNames.indexOf(labName) === index).sort()
 
   // === cada contador con su color: verde disponibles, rojo sesiones y ámbar mantenimiento ===
   const stats = [
     { label: 'Equipos disponibles', value: availableCount, className: 'admin-stat-value admin-stat-available' },
-    { label: 'Sesiones activas', value: activeAssignments.length, className: 'admin-stat-value admin-stat-occupied' },
+    { label: 'Sesiones activas', value: assignments.length, className: 'admin-stat-value admin-stat-occupied' },
     { label: 'Mantenimiento', value: maintenanceCount, className: 'admin-stat-value admin-stat-maintenance' },
   ]
 
@@ -150,7 +152,7 @@ export default function AdminDashboardPage({ user, onLogout }) {
                 {activeTab === 'computer' && <AdminComputerForm labOptions={labOptions} onSaved={handleReload} />}
                 {activeTab === 'equipment' && <AdminEquipmentForm labOptions={labOptions} />}
                 {activeTab === 'monitor' && (
-                  <AdminMonitor assignments={activeAssignments} isLoadingList={isLoading} onReleased={handleReload} />
+                  <AdminMonitor assignments={assignments}isLoadingList={isLoading} onReleased={handleReload} />
                 )}
               </div>
               <AdminUsersPanel currentUser={user} />

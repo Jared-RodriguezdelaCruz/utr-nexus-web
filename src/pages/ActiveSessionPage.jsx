@@ -26,8 +26,8 @@ export default function ActiveSessionPage({ user, onLogout }) {
       setIsLoading(true)
       setError(null)
       try {
-        // === llamada a la API, la sesión activa es la ASIGNADA de este usuario ===
-        const data = await getAssignments()
+        // === llamada a la API solo con las ASIGNADA, la sesión activa es la de este usuario ===
+        const data = await getAssignments({ estatus: ASSIGNMENT_STATUS.ASIGNADA })
         const activeAssignment = data.find(
           (item) => item.estatus === ASSIGNMENT_STATUS.ASIGNADA && item.userId === user?.id,
         )

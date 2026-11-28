@@ -39,9 +39,11 @@ export async function assignComputer({ computerId, userId, materia, horasUso }) 
   return data
 }
 
-// === pide las asignaciones, por ejemplo [{ assignmentId, pc, laboratorio, userId, estatus: 'ASIGNADA' }] ===
-export async function getAssignments() {
-  const { data } = await apiClient.get('/labs/assignments')
+// === pide las asignaciones con ese estatus, por ejemplo [{ assignmentId, pc, laboratorio, userId, estatus: 'ASIGNADA' }] ===
+export async function getAssignments({ estatus }) {
+  const { data } = await apiClient.get('/labs/assignments', {
+    params: { estatus: estatus || undefined },
+  })
   return data
 }
 
