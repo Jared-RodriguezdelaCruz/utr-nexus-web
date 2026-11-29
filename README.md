@@ -6,7 +6,7 @@ Sistema de Control de Laboratorios de Cómputo (**Proyecto C**) de la Universida
 
 Consume la API REST del curso con doble JWT (`x-api-token` + `Authorization: Bearer`). La app móvil para alumnos está en el repositorio independiente `utr-pocket-labs`.
 
-**URL pública:** _pendiente: se agrega al desplegar `main` en Vercel._
+**URL pública:** <https://utr-nexus-web.vercel.app>
 
 ## Stack
 
