@@ -59,7 +59,7 @@ La app abre en <http://localhost:5173>.
 |---|---|---|---|
 | `/login` | Iniciar sesión: correo y contraseña con validación | Público | `POST /auth/login` |
 | `/register` | Crear cuenta: nombre, matrícula de 4 dígitos, correo `@utr.edu.mx`, contraseña de mínimo 6 y confirmación. Siempre crea USER | Público | `POST /auth/register` |
-| `/labs` | C1 Mapa: pestañas de laboratorio, filtro por estatus y PCs con los colores del kit. C2 Asignar equipo: modal con horas de uso y materia (solo alumnos) | USER, ADMIN | `GET /labs/computers`, `POST /labs/assignments` |
+| `/labs` | C1 Mapa: pestañas de laboratorio, filtro por estatus y PCs con los colores del kit. C2 Asignar equipo: modal con horas de uso y materia (solo alumnos). El ADMIN libera una PC ocupada con "Liberar equipo" en su tarjeta | USER, ADMIN | `GET /labs/computers`, `POST /labs/assignments`, `GET /labs/assignments?estatus=ASIGNADA` y `PATCH /labs/assignments/:id/release` (ADMIN) |
 | `/mi-sesion` | C3 Mi sesión: equipo asignado, liberar y reportar falla (mínimo 5 caracteres). Estado vacío si no hay equipo | USER, ADMIN | `GET /labs/assignments?estatus=ASIGNADA`, `PATCH /labs/assignments/:id/release` |
 | `/admin` | C4 Control TI: registrar PC, registrar periférico, monitor con liberación forzada y gestión de usuarios | ADMIN | `POST /labs/computers`, `POST /labs/equipment`, `GET /labs/assignments?estatus=ASIGNADA`, `PATCH /labs/assignments/:id/release`, `GET /users`, `PATCH /users/:id/role` |
 | `/acceso-restringido` | 403: rol insuficiente o respuesta 403 de la API | Público | — |

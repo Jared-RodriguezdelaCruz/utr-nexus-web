@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import AppHeader from '../components/AppHeader'
 import AssignComputerModal from '../components/AssignComputerModal'
 import ErrorState from '../components/ErrorState'
+import ForceReleaseDialog from '../components/ForceReleaseDialog'
 import StatusBadge from '../components/StatusBadge'
-import { getComputers, getLabs } from '../services/labService'
-import { COMPUTER_STATUS, ROLES, STATUS_FILTERS } from '../utils/constants'
+import { getAssignments, getComputers, getLabs } from '../services/labService'
+import { ASSIGNMENT_STATUS, COMPUTER_STATUS, ROLES, STATUS_FILTERS } from '../utils/constants'
 
 // === texto de abajo de la tarjeta cuando la PC no se puede pedir, la disponible solo la lee el ADMIN ===
 const STATUS_NOTES = {
@@ -19,14 +20,18 @@ const SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8]
 // === C1 mapa de laboratorio: pestañas de laboratorio, filtros de estatus y la cuadrícula de PCs ===
 export default function LabsGridPage({ user, onLogout }) {
   // === estados: labs de la API, lab y filtro elegidos, las PCs, carga, error, reintentos y la PC del modal ===
+  // === el ADMIN además guarda las asignaciones activas y la que va a liberar ===
   const [labs, setLabs] = useState([])
   const [laboratorio, setLaboratorio] = useState('')
   const [estatus, setEstatus] = useState('')
   const [computers, setComputers] = useState([])
+  const [assignments, setAssignments] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
   const [retryCount, setRetryCount] = useState(0)
   const [selectedComputer, setSelectedComputer] = useState(null)
+  const [selectedAssignment, setSelectedAssignment] = useState(null)
+  const isAdmin = user.rol === ROLES.ADMIN
 
   // === al abrir la página pedimos los nombres de los laboratorios ===
   useEffect(() => {
@@ -67,9 +72,15 @@ export default function LabsGridPage({ user, onLogout }) {
       setIsLoading(true)
       setError(null)
       try {
-        // === llamada a la API con el lab y el estatus del filtro ===
-        const data = await getComputers({ laboratorio, estatus })
-        if (!ignore) setComputers(data)
+        // === llamada a la API con el lab y el estatus del filtro, el ADMIN pide también las asignaciones activas ===
+        const [data, assignmentList] = await Promise.all([
+          getComputers({ laboratorio, estatus }),
+          isAdmin ? getAssignments({ estatus: ASSIGNMENT_STATUS.ASIGNADA }) : [],
+        ])
+        if (!ignore) {
+          setComputers(data)
+          setAssignments(assignmentList)
+        }
       } catch (requestError) {
         if (!ignore) setError(requestError)
       } finally {
@@ -84,7 +95,7 @@ export default function LabsGridPage({ user, onLogout }) {
     return () => {
       ignore = true
     }
-  }, [laboratorio, estatus, retryCount])
+  }, [laboratorio, estatus, retryCount, isAdmin])
 
   // === al elegir un laboratorio cambiamos el lab y el efecto pide sus PCs ===
   const handleTabChange = (labName) => {
@@ -104,6 +115,22 @@ export default function LabsGridPage({ user, onLogout }) {
   // === Cancelar, Esc o clic afuera: sin PC elegida el modal se cierra ===
   const handleCloseModal = () => {
     setSelectedComputer(null)
+  }
+
+  // === al tocar "Liberar equipo" el ADMIN abre el diálogo con la asignación de esa PC ===
+  const handleSelectRelease = (assignment) => {
+    setSelectedAssignment(assignment)
+  }
+
+  // === Cancelar, Esc o clic afuera cierran el diálogo de liberar ===
+  const handleCloseRelease = () => {
+    setSelectedAssignment(null)
+  }
+
+  // === ya liberada: cerramos el diálogo y volvemos a pedir las PCs para que se vea verde ===
+  const handleReleased = () => {
+    setSelectedAssignment(null)
+    setRetryCount(retryCount + 1)
   }
 
   // === botón Reintentar: quitamos el error y sumamos un reintento para que los efectos corran otra vez ===
@@ -156,14 +183,14 @@ export default function LabsGridPage({ user, onLogout }) {
   } else {
     content = (
       <ul className="labs-grid">
-        {computers.map((computer) => (
-          <li key={computer.id} className="pc-card">
-            <p className="pc-card-label">N.º de inventario</p>
-            <h2 className="pc-card-number">{computer.numeroInventario}</h2>
-            <p className="pc-card-specs">{computer.especificaciones}</p>
-            <StatusBadge estatus={computer.estatus} />
-            {/* === solo un alumno pide las PCs disponibles, las demás y las del ADMIN muestran su nota === */}
-            {computer.estatus === COMPUTER_STATUS.DISPONIBLE && user.rol !== ROLES.ADMIN ? (
+        {computers.map((computer) => {
+          // === la asignación activa de esta PC, solo el ADMIN la tiene ===
+          const activeAssignment = assignments.find((assignment) => assignment.computerId === computer.id)
+
+          // === alumno con PC disponible: pedirla. ADMIN con PC ocupada: liberarla. Lo demás: la nota ===
+          let action = <p className="pc-card-note">{STATUS_NOTES[computer.estatus]}</p>
+          if (computer.estatus === COMPUTER_STATUS.DISPONIBLE && !isAdmin) {
+            action = (
               <button
                 type="button"
                 className="pc-card-button"
@@ -172,11 +199,30 @@ export default function LabsGridPage({ user, onLogout }) {
               >
                 Asignar equipo
               </button>
-            ) : (
-              <p className="pc-card-note">{STATUS_NOTES[computer.estatus]}</p>
-            )}
-          </li>
-        ))}
+            )
+          } else if (computer.estatus === COMPUTER_STATUS.OCUPADA && isAdmin && activeAssignment) {
+            action = (
+              <button
+                type="button"
+                className="admin-release-button pc-card-release"
+                aria-label={`Liberar equipo ${computer.numeroInventario}`}
+                onClick={() => handleSelectRelease(activeAssignment)}
+              >
+                Liberar equipo
+              </button>
+            )
+          }
+
+          return (
+            <li key={computer.id} className="pc-card">
+              <p className="pc-card-label">N.º de inventario</p>
+              <h2 className="pc-card-number">{computer.numeroInventario}</h2>
+              <p className="pc-card-specs">{computer.especificaciones}</p>
+              <StatusBadge estatus={computer.estatus} />
+              {action}
+            </li>
+          )
+        })}
       </ul>
     )
   }
@@ -232,6 +278,15 @@ export default function LabsGridPage({ user, onLogout }) {
       {/* === modal C2, solo se pinta cuando hay una PC elegida === */}
       {selectedComputer && (
         <AssignComputerModal computer={selectedComputer} onClose={handleCloseModal} />
+      )}
+
+      {/* === diálogo de liberación forzada del ADMIN, solo con una asignación elegida === */}
+      {selectedAssignment && (
+        <ForceReleaseDialog
+          assignment={selectedAssignment}
+          onClose={handleCloseRelease}
+          onReleased={handleReleased}
+        />
       )}
     </div>
   )

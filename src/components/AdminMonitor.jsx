@@ -1,64 +1,26 @@
-import { useEffect, useState } from 'react'
-import { releaseAssignment } from '../services/labService'
-import { getErrorMessage } from '../utils/httpErrors'
+import { useState } from 'react'
+import ForceReleaseDialog from './ForceReleaseDialog'
 
 // === C4 monitor: las sesiones activas de todos y la liberación forzada, onReleased recarga el panel ===
-// === isLoadingList es la carga de la lista que hace el panel, isLoading es la liberación de aquí ===
+// === isLoadingList es la carga de la lista que hace el panel ===
 export default function AdminMonitor({ assignments, isLoadingList, onReleased }) {
-  // === estados: la asignación del diálogo, si se está liberando y el error ===
+  // === estados: la asignación del diálogo ===
   const [selectedAssignment, setSelectedAssignment] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
-
-  // === con Esc se cierra el diálogo, menos mientras se libera ===
-  useEffect(() => {
-    // === sin diálogo abierto no escuchamos el teclado ===
-    if (!selectedAssignment) return
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isLoading) setSelectedAssignment(null)
-    }
-    document.addEventListener('keydown', handleKeyDown)
-
-    // === limpieza: quitamos el listener al cerrar el diálogo ===
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [selectedAssignment, isLoading])
 
   // === "Liberación forzada" abre el diálogo de confirmación con esa asignación ===
   const handleSelect = (assignment) => {
-    setError('')
     setSelectedAssignment(assignment)
   }
 
-  // === Cancelar o clic en el fondo cierran el diálogo ===
+  // === Cancelar, Esc o clic en el fondo cierran el diálogo ===
   const handleCloseDialog = () => {
-    if (!isLoading) setSelectedAssignment(null)
+    setSelectedAssignment(null)
   }
 
-  // === clic en el fondo oscuro: cerramos, pero no si el clic fue dentro de la tarjeta ===
-  const handleBackdropClick = (event) => {
-    if (event.target === event.currentTarget) handleCloseDialog()
-  }
-
-  // === se ejecuta al confirmar "Liberar equipo" ===
-  const handleRelease = async () => {
-    setError('')
-    // === mientras isLoading esté en true los botones quedan deshabilitados ===
-    setIsLoading(true)
-    try {
-      // === liberación forzada: el ADMIN libera la asignación de otro usuario sin reporte de falla ===
-      await releaseAssignment(selectedAssignment.assignmentId, { reporteFalla: false, descripcionFalla: '' })
-      setSelectedAssignment(null)
-      onReleased()
-    } catch (requestError) {
-      // === si la API falla mostramos el mensaje dentro del diálogo ===
-      setError(getErrorMessage(requestError))
-    } finally {
-      // === pase lo que pase quitamos el estado de carga ===
-      setIsLoading(false)
-    }
+  // === ya liberada: cerramos el diálogo y el panel recarga ===
+  const handleReleased = () => {
+    setSelectedAssignment(null)
+    onReleased()
   }
 
   // === cargando, sin sesiones activas o la tabla ===
@@ -110,45 +72,11 @@ export default function AdminMonitor({ assignments, isLoadingList, onReleased })
 
       {/* === diálogo de confirmación, solo se pinta con una asignación elegida === */}
       {selectedAssignment && (
-        <div className="modal-backdrop" onClick={handleBackdropClick}>
-          <section
-            className="modal-card"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="release-title"
-            aria-describedby="release-text"
-          >
-            <h2 id="release-title" className="modal-title">¿Liberar este equipo?</h2>
-            <p className="admin-dialog-pc">{selectedAssignment.pc} · {selectedAssignment.laboratorio}</p>
-            <p className="admin-dialog-text">Usuario: {selectedAssignment.usuario}</p>
-            <p id="release-text" className="admin-dialog-text">
-              Esta acción finalizará la asignación del usuario. Confirma que deseas continuar.
-            </p>
-
-            {error && (
-              <div className="auth-form-error admin-dialog-error" role="alert">
-                <span aria-hidden="true">!</span>
-                <p>{error}</p>
-              </div>
-            )}
-
-            <div className="error-actions">
-              <button
-                type="button"
-                className="error-button error-button-secondary"
-                onClick={handleCloseDialog}
-                disabled={isLoading}
-              >
-                Cancelar
-              </button>
-              {/* === mientras libera el botón se deshabilita y muestra el spinner === */}
-              <button type="button" className="error-button" onClick={handleRelease} disabled={isLoading} autoFocus>
-                {isLoading && <span className="auth-spinner" aria-hidden="true" />}
-                {isLoading ? 'Liberando' : 'Liberar equipo'}
-              </button>
-            </div>
-          </section>
-        </div>
+        <ForceReleaseDialog
+          assignment={selectedAssignment}
+          onClose={handleCloseDialog}
+          onReleased={handleReleased}
+        />
       )}
     </section>
   )
