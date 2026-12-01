@@ -59,7 +59,7 @@ La app abre en <http://localhost:5173>.
 |---|---|---|---|
 | `/login` | Iniciar sesión: correo y contraseña con validación | Público | `POST /auth/login` |
 | `/register` | Crear cuenta: nombre, matrícula de 4 dígitos, correo `@utr.edu.mx`, contraseña de mínimo 6 y confirmación. Siempre crea USER | Público | `POST /auth/register` |
-| `/labs` | C1 Mapa: pestañas de laboratorio, filtro por estatus y PCs con los colores del kit. C2 Asignar equipo: modal con horas de uso y materia (solo alumnos). El ADMIN libera una PC ocupada con "Liberar equipo" en su tarjeta | USER, ADMIN | `GET /labs/computers`, `POST /labs/assignments`, `GET /labs/assignments?estatus=ASIGNADA` y `PATCH /labs/assignments/:id/release` (ADMIN) |
+| `/labs` | C1 Mapa: pestañas de laboratorio, filtro por estatus y PCs con los colores del kit. C2 Asignar equipo: modal con horas de uso y materia (solo alumnos). El ADMIN libera una PC ocupada con "Liberar equipo" en su tarjeta y edita cualquier PC con "Editar" | USER, ADMIN | `GET /labs/computers`, `POST /labs/assignments`, `GET /labs/assignments?estatus=ASIGNADA`, `PATCH /labs/assignments/:id/release` (ADMIN) y `PATCH /labs/computers/:id` (ADMIN) |
 | `/mi-sesion` | C3 Mi sesión: equipo asignado, liberar y reportar falla (mínimo 5 caracteres). Estado vacío si no hay equipo | USER, ADMIN | `GET /labs/assignments?estatus=ASIGNADA`, `PATCH /labs/assignments/:id/release` |
 | `/admin` | C4 Control TI: registrar PC, registrar periférico, monitor con liberación forzada y gestión de usuarios | ADMIN | `POST /labs/computers`, `POST /labs/equipment`, `GET /labs/assignments?estatus=ASIGNADA`, `PATCH /labs/assignments/:id/release`, `GET /users`, `PATCH /users/:id/role` |
 | `/acceso-restringido` | 403: rol insuficiente o respuesta 403 de la API | Público | — |
@@ -155,6 +155,7 @@ git push -u origin feature/<nombre>
 - La lista de laboratorios sale de los laboratorios de `GET /labs/computers`, sin repetidos.
 - Al liberar con `reporteFalla: true`, la API pide `descripcionFalla` de al menos 5 caracteres y la PC pasa a Mantenimiento.
 - Un ADMIN no puede quitarse su propio rol (la API responde 409); por eso la interfaz lo bloquea.
+- Editar una PC usa `PATCH /labs/computers/:id`, un extra del Swagger que no está en el contrato del PDF. Cambia laboratorio, especificaciones, periféricos y estatus (solo Disponible o Mantenimiento); el número de inventario no se puede editar. Si la PC está ocupada no se manda estatus: primero hay que liberarla.
 
 ## Solución de problemas
 
