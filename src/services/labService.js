@@ -27,9 +27,10 @@ export async function createComputer({ numeroInventario, laboratorio, especifica
   return data
 }
 
-// === solo ADMIN: edita una PC, extra del Swagger fuera del contrato, el inventario no se puede cambiar ===
-export async function updateComputer(id, { laboratorio, especificaciones, perifericosIncluidos, estatus }) {
+// === solo ADMIN: edita una PC, extra del Swagger fuera del contrato, regresa { message, computer } ===
+export async function updateComputer(id, { numeroInventario, laboratorio, especificaciones, perifericosIncluidos, estatus }) {
   const { data } = await apiClient.patch(`/labs/computers/${id}`, {
+    numeroInventario,
     laboratorio,
     especificaciones,
     perifericosIncluidos,

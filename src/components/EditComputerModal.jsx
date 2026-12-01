@@ -10,6 +10,7 @@ const EDITABLE_STATUS = [COMPUTER_STATUS.DISPONIBLE, COMPUTER_STATUS.MANTENIMIEN
 export default function EditComputerModal({ computer, labOptions, onClose, onSaved }) {
   // === estados: el form con los datos actuales de la PC, si está cargando y el error ===
   const [form, setForm] = useState({
+    numeroInventario: computer.numeroInventario,
     laboratorio: computer.laboratorio,
     especificaciones: computer.especificaciones,
     perifericosIncluidos: computer.perifericosIncluidos || [],
@@ -57,9 +58,9 @@ export default function EditComputerModal({ computer, labOptions, onClose, onSav
     event.preventDefault()
     setError('')
 
-    // === sin laboratorio o especificaciones no mandamos nada ===
-    if (!form.laboratorio || !form.especificaciones.trim()) {
-      setError('Elige el laboratorio y escribe las especificaciones.')
+    // === sin inventario, laboratorio o especificaciones no mandamos nada ===
+    if (!form.numeroInventario.trim() || !form.laboratorio || !form.especificaciones.trim()) {
+      setError('Llena el número de inventario, el laboratorio y las especificaciones.')
       return
     }
 
@@ -68,6 +69,7 @@ export default function EditComputerModal({ computer, labOptions, onClose, onSav
     try {
       // === llamada a la API, si la PC está ocupada no mandamos estatus ===
       await updateComputer(computer.id, {
+        numeroInventario: form.numeroInventario.trim(),
         laboratorio: form.laboratorio,
         especificaciones: form.especificaciones.trim(),
         perifericosIncluidos: form.perifericosIncluidos,
@@ -75,7 +77,7 @@ export default function EditComputerModal({ computer, labOptions, onClose, onSav
       })
       onSaved()
     } catch (requestError) {
-      // === por ejemplo un 404 si la PC ya no existe ===
+      // === por ejemplo un 409 si ese número de inventario ya lo tiene otra PC ===
       setError(getErrorMessage(requestError))
     } finally {
       // === pase lo que pase quitamos el estado de carga ===
@@ -97,6 +99,17 @@ export default function EditComputerModal({ computer, labOptions, onClose, onSav
               <p>{error}</p>
             </div>
           )}
+
+          <label htmlFor="edit-inventario">Número de inventario</label>
+          <input
+            id="edit-inventario"
+            name="numeroInventario"
+            value={form.numeroInventario}
+            onChange={handleChange}
+            placeholder="UTR-PC-13"
+            aria-describedby="edit-inventario-hint"
+          />
+          <p id="edit-inventario-hint" className="auth-form-hint">Identificador único del equipo.</p>
 
           <label htmlFor="edit-laboratorio">Laboratorio</label>
           <select id="edit-laboratorio" name="laboratorio" value={form.laboratorio} onChange={handleChange}>
