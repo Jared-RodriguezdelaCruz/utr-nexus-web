@@ -960,8 +960,8 @@ button:focus-visible, a:focus-visible {
   cursor: pointer;
 }
 .admin-release-button:hover { border-color: var(--color-error-border); color: var(--color-primary); }
-/* === en la tarjeta del mapa el botón de liberar ocupa todo el ancho, como "Asignar equipo" === */
-.pc-card-release { width: 100%; margin-top: 8px; }
+/* === en la tarjeta del mapa los botones de liberar y editar ocupan todo el ancho, como "Asignar equipo" === */
+.pc-card-release, .pc-card-edit { width: 100%; margin-top: 8px; }
 .admin-dialog-pc { margin: 12px 0 0; color: var(--color-text); font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
 .admin-dialog-text { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
 .admin-dialog-error { margin: 16px 0 0; }
