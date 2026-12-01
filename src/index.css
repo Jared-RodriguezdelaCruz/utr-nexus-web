@@ -960,8 +960,26 @@ button:focus-visible, a:focus-visible {
   cursor: pointer;
 }
 .admin-release-button:hover { border-color: var(--color-error-border); color: var(--color-primary); }
-/* === en la tarjeta del mapa los botones de liberar y editar ocupan todo el ancho, como "Asignar equipo" === */
-.pc-card-release, .pc-card-edit { width: 100%; margin-top: 8px; }
+/* === en la tarjeta del mapa el botón de liberar ocupa todo el ancho, como "Asignar equipo" === */
+.pc-card-release { width: 100%; margin-top: 8px; }
+/* === fila de arriba de la tarjeta: la etiqueta a la izquierda y el lápiz del ADMIN a la derecha === */
+.pc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.pc-card-edit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  background: var(--color-white);
+  cursor: pointer;
+}
+.pc-card-edit:hover { border-color: var(--color-error-border); color: var(--color-primary); }
+.pc-card-edit svg { width: 18px; height: 18px; }
 .admin-dialog-pc { margin: 12px 0 0; color: var(--color-text); font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
 .admin-dialog-text { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
 .admin-dialog-error { margin: 16px 0 0; }

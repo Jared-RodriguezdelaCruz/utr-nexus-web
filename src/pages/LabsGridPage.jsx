@@ -233,21 +233,28 @@ export default function LabsGridPage({ user, onLogout }) {
 
           return (
             <li key={computer.id} className="pc-card">
-              <p className="pc-card-label">N.º de inventario</p>
+              <div className="pc-card-top">
+                <p className="pc-card-label">N.º de inventario</p>
+                {/* === lápiz para editar la PC, solo lo ve el ADMIN === */}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="pc-card-edit"
+                    aria-label={`Editar equipo ${computer.numeroInventario}`}
+                    title="Editar"
+                    onClick={() => handleSelectEdit(computer)}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </button>
+                )}
+              </div>
               <h2 className="pc-card-number">{computer.numeroInventario}</h2>
               <p className="pc-card-specs">{computer.especificaciones}</p>
               <StatusBadge estatus={computer.estatus} />
               {action}
-              {isAdmin && (
-                <button
-                  type="button"
-                  className="admin-release-button pc-card-edit"
-                  aria-label={`Editar equipo ${computer.numeroInventario}`}
-                  onClick={() => handleSelectEdit(computer)}
-                >
-                  Editar
-                </button>
-              )}
             </li>
           )
         })}
