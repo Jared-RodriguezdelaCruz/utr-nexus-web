@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AppHeader from '../components/AppHeader'
 import AssignComputerModal from '../components/AssignComputerModal'
+import EditComputerModal from '../components/EditComputerModal'
 import ErrorState from '../components/ErrorState'
 import ForceReleaseDialog from '../components/ForceReleaseDialog'
 import StatusBadge from '../components/StatusBadge'
@@ -20,7 +21,7 @@ const SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8]
 // === C1 mapa de laboratorio: pestañas de laboratorio, filtros de estatus y la cuadrícula de PCs ===
 export default function LabsGridPage({ user, onLogout }) {
   // === estados: labs de la API, lab y filtro elegidos, las PCs, carga, error, reintentos y la PC del modal ===
-  // === el ADMIN además guarda las asignaciones activas y la que va a liberar ===
+  // === el ADMIN además guarda las asignaciones activas, la que va a liberar y la PC que va a editar ===
   const [labs, setLabs] = useState([])
   const [laboratorio, setLaboratorio] = useState('')
   const [estatus, setEstatus] = useState('')
@@ -31,6 +32,7 @@ export default function LabsGridPage({ user, onLogout }) {
   const [retryCount, setRetryCount] = useState(0)
   const [selectedComputer, setSelectedComputer] = useState(null)
   const [selectedAssignment, setSelectedAssignment] = useState(null)
+  const [editingComputer, setEditingComputer] = useState(null)
   const isAdmin = user.rol === ROLES.ADMIN
 
   // === al abrir la página pedimos los nombres de los laboratorios ===
@@ -133,6 +135,22 @@ export default function LabsGridPage({ user, onLogout }) {
     setRetryCount(retryCount + 1)
   }
 
+  // === al tocar "Editar" el ADMIN abre el modal con esa PC ===
+  const handleSelectEdit = (computer) => {
+    setEditingComputer(computer)
+  }
+
+  // === Cancelar, Esc o clic afuera cierran el modal de editar ===
+  const handleCloseEdit = () => {
+    setEditingComputer(null)
+  }
+
+  // === ya guardada: cerramos el modal y volvemos a pedir las PCs para ver los cambios ===
+  const handleEdited = () => {
+    setEditingComputer(null)
+    setRetryCount(retryCount + 1)
+  }
+
   // === botón Reintentar: quitamos el error y sumamos un reintento para que los efectos corran otra vez ===
   const handleRetry = () => {
     setError(null)
@@ -220,6 +238,16 @@ export default function LabsGridPage({ user, onLogout }) {
               <p className="pc-card-specs">{computer.especificaciones}</p>
               <StatusBadge estatus={computer.estatus} />
               {action}
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="admin-release-button pc-card-edit"
+                  aria-label={`Editar equipo ${computer.numeroInventario}`}
+                  onClick={() => handleSelectEdit(computer)}
+                >
+                  Editar
+                </button>
+              )}
             </li>
           )
         })}
@@ -286,6 +314,16 @@ export default function LabsGridPage({ user, onLogout }) {
           assignment={selectedAssignment}
           onClose={handleCloseRelease}
           onReleased={handleReleased}
+        />
+      )}
+
+      {/* === modal para que el ADMIN edite una PC, solo con una PC elegida === */}
+      {editingComputer && (
+        <EditComputerModal
+          computer={editingComputer}
+          labOptions={labs}
+          onClose={handleCloseEdit}
+          onSaved={handleEdited}
         />
       )}
     </div>
