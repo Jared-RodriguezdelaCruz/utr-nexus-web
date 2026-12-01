@@ -155,7 +155,7 @@ git push -u origin feature/<nombre>
 - La lista de laboratorios sale de los laboratorios de `GET /labs/computers`, sin repetidos.
 - Al liberar con `reporteFalla: true`, la API pide `descripcionFalla` de al menos 5 caracteres y la PC pasa a Mantenimiento.
 - Un ADMIN no puede quitarse su propio rol (la API responde 409); por eso la interfaz lo bloquea.
-- Editar una PC usa `PATCH /labs/computers/:id`, un extra del Swagger que no está en el contrato del PDF. Cambia laboratorio, especificaciones, periféricos y estatus (solo Disponible o Mantenimiento); el número de inventario no se puede editar. Si la PC está ocupada no se manda estatus: primero hay que liberarla.
+- Editar una PC usa `PATCH /labs/computers/:id`, un extra del Swagger que no está en el contrato del PDF. Cambia número de inventario, laboratorio, especificaciones, periféricos y estatus (solo Disponible o Mantenimiento). El Swagger no documenta `numeroInventario` en este endpoint, pero la API sí lo guarda (probado). Si la PC está ocupada no se manda estatus: primero hay que liberarla.
 
 ## Solución de problemas
 
